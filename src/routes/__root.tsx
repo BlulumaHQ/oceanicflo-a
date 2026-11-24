@@ -79,16 +79,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Building structured construction outcomes." },
       { name: "description", content: "A Richmond-based construction company delivering integrated project delivery, design + build, general contracting, construction management, and project manageme" },
-      { name: "author", content: "Lovable" },
       { property: "og:title", content: "Building structured construction outcomes." },
       { property: "og:description", content: "A Richmond-based construction company delivering integrated project delivery, design + build, general contracting, construction management, and project manageme" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "Building structured construction outcomes." },
       { name: "twitter:description", content: "A Richmond-based construction company delivering integrated project delivery, design + build, general contracting, construction management, and project manageme" },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/99a83659-42b8-4241-9974-addbb73127fc/id-preview-ca19fd81--8c877eac-957d-49b6-932e-2aee4a706767.lovable.app-1785322354627.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/99a83659-42b8-4241-9974-addbb73127fc/id-preview-ca19fd81--8c877eac-957d-49b6-932e-2aee4a706767.lovable.app-1785322354627.png" },
+      { property: "og:image", content: "/og-image.jpg" },
+      { name: "twitter:image", content: "/og-image.jpg" },
     ],
     links: [
       {
