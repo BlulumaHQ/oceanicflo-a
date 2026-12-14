@@ -1,210 +1,191 @@
-import { useEffect, useState } from "react";
+// Hero工廠 H01 Flow Field — left text, flow canvas on the designed slide,
+// photos reveal shutters → circle → diagonal, each slide with its own copy and text entrance.
+import type React from "react";
 import { Link } from "@tanstack/react-router";
+import { HeroStage, type HeroSlide } from "@/components/hero-stage";
 import { ArrowRight } from "@/components/site/Icons";
-import type { Lang } from "@/data/content";
+import { IMAGES, CTA, type Lang } from "@/data/content";
 
-export type HeroSlide = {
-  image: string;
-  alt: string;
+// Header is 120px tall and sits above the hero (sticky, in flow).
+const HERO_H =
+  "h-[max(440px,min(560px,calc(100svh-240px)))] md:h-[min(70svh,640px)] lg:h-[max(480px,min(80svh,750px,calc(100svh-200px)))]";
+
+type CopyProps = {
+  lang: Lang;
   eyebrow: string;
-  titleA: string;
-  titleEm: string;
-  titleB: string;
-  lead: string;
-  services?: readonly string[];
-  objectPosition?: string;
+  title: React.ReactNode;
+  body: string;
+  main?: boolean;
+  primary: { label: string; to: string };
+  secondary: { label: string; to: string };
 };
 
-export function HeroSlider({
-  lang,
-  slides,
-  ctaPrimary,
-}: {
-  lang: Lang;
-  slides: readonly HeroSlide[];
-  ctaPrimary: string;
-}) {
-  const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    if (slides.length < 2) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) return;
-    const id = window.setInterval(() => setActive((i) => (i + 1) % slides.length), 7000);
-    return () => window.clearInterval(id);
-  }, [slides.length]);
-
+function Copy({ lang, eyebrow, title, body, main = false, primary, secondary }: CopyProps) {
+  const H = main ? "h1" : "h2";
+  const en = lang === "en";
   return (
-    <section
-      aria-roledescription="carousel"
-      style={{
-        position: "relative",
-        overflow: "hidden",
-        background: "var(--of-ink)",
-        minHeight: "clamp(560px, 88vh, 960px)",
-        display: "flex",
-        alignItems: "flex-end",
-      }}
-    >
-      {/* Background layers */}
-      {slides.map((s, i) => (
+    <div className="container-editorial flex h-full flex-col justify-center pb-10">
+      <div className="max-w-[860px]">
         <div
-          key={s.image + i}
-          aria-hidden={i !== active}
+          data-hero-in
+          className={`${en ? "eyebrow" : "eyebrow-cjk"} mb-6 flex items-center gap-3`}
+          style={{ color: "rgba(243,241,235,0.85)" }}
+        >
+          <span aria-hidden className="block h-px w-8" style={{ background: "var(--of-yellow)" }} />
+          {eyebrow}
+        </div>
+        <H
+          data-hero-title
+          className="m-0"
           style={{
-            position: "absolute",
-            inset: 0,
-            opacity: i === active ? 1 : 0,
-            transition: "opacity 1200ms ease",
+            color: "var(--of-bg)",
+            fontFamily: en ? "var(--of-font-sans)" : "var(--of-font-cjk)",
+            fontWeight: en ? 800 : 700,
+            fontSize: en ? "clamp(2.6rem, 6.2vw, 6rem)" : "clamp(2.2rem, 5vw, 4.75rem)",
+            lineHeight: en ? 0.95 : 1.12,
+            letterSpacing: en ? "-0.04em" : "-0.01em",
           }}
         >
-          <img
-            src={s.image}
-            alt={i === active ? s.alt : ""}
-            loading={i === 0 ? "eager" : "lazy"}
-            fetchPriority={i === 0 ? "high" : "low"}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              objectPosition: s.objectPosition ?? "center center",
-              display: "block",
-              transform: i === active ? "scale(1.04)" : "scale(1)",
-              transition: "transform 8000ms linear",
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              background:
-                "linear-gradient(180deg, rgba(17,18,20,0.55) 0%, rgba(17,18,20,0.35) 38%, rgba(17,18,20,0.88) 100%)",
-            }}
-          />
-        </div>
-      ))}
-
-      {/* Content */}
-      <div
-        className="container-editorial"
-        style={{ position: "relative", paddingBlock: "clamp(71px, 10.9vw, 118px) clamp(36px, 5.5vw, 65px)", width: "100%" }}
-      >
-        {slides.map((s, i) => (
-          <div
-            key={"copy" + i}
-            style={{
-              display: i === active ? "block" : "none",
-              maxWidth: 980,
-              animation: "fade-in 900ms ease both",
-            }}
-          >
-            <div
-              className={lang === "en" ? "eyebrow" : "eyebrow-cjk"}
-              style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 28, color: "rgba(243,241,235,0.82)" }}
-            >
-              <span style={{ width: 32, height: 1, background: "var(--of-yellow)" }} aria-hidden="true" />
-              {s.eyebrow}
-            </div>
-            <h1
-              className={lang === "en" ? "display-en-xl" : "display-cjk"}
-              style={{ margin: 0, color: "var(--of-bg)" }}
-            >
-              {s.titleA}
-              <br />
-              {lang === "en" ? (
-                <em className="serif-em" style={{ color: "var(--of-yellow)" }}>{s.titleEm}</em>
-              ) : (
-                <span className="serif-em-cjk" style={{ color: "var(--of-yellow)" }}>{s.titleEm}</span>
-              )}
-              <br />
-              {s.titleB}
-            </h1>
-            <p style={{ marginTop: 28, maxWidth: 620, fontSize: 17, color: "rgba(243,241,235,0.86)", lineHeight: 1.75 }}>
-              {s.lead}
-            </p>
-            {s.services && s.services.length > 0 && (
-              <ul
-                style={{
-                  margin: "28px 0 0",
-                  padding: 0,
-                  listStyle: "none",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: "10px 24px",
-                  maxWidth: 720,
-                }}
-              >
-                {s.services.map((svc) => (
-                  <li
-                    key={svc}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 10,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      letterSpacing: "0.14em",
-                      textTransform: "uppercase",
-                      color: "rgba(243,241,235,0.92)",
-                    }}
-                  >
-                    <span style={{ width: 18, height: 2, background: "var(--of-yellow)" }} aria-hidden="true" />
-                    {svc}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-
-        <div style={{ marginTop: 36, display: "flex", gap: 14, flexWrap: "wrap", alignItems: "center" }}>
-          <Link to={lang === "en" ? "/contact" : "/zh/contact"} className="btn btn-primary">
-            {ctaPrimary} <ArrowRight />
+          {title}
+        </H>
+        <p data-hero-in className="mt-6 max-w-[600px] text-[17px] leading-[1.7] max-md:text-base" style={{ color: "rgba(243,241,235,0.88)" }}>
+          {body}
+        </p>
+        <div data-hero-in className="mt-8 flex flex-wrap gap-3.5">
+          <Link to={primary.to} className="btn btn-primary">
+            {primary.label} <ArrowRight />
+          </Link>
+          <Link to={secondary.to} className="btn btn-secondary-inverse max-sm:hidden">
+            {secondary.label} <ArrowRight />
           </Link>
         </div>
-
-        {/* Slide indicators */}
-        <div style={{ marginTop: 32, display: "flex", gap: 16, alignItems: "center" }}>
-          {slides.map((s, i) => (
-            <button
-              key={"dot" + i}
-              type="button"
-              onClick={() => setActive(i)}
-              aria-label={`${lang === "en" ? "Slide" : "第"} ${i + 1}${lang === "en" ? "" : " 張"}`}
-              aria-current={i === active}
-              style={{
-                background: "transparent",
-                border: 0,
-                padding: 0,
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-              }}
-            >
-              <span
-                style={{
-                  display: "block",
-                  width: i === active ? 56 : 24,
-                  height: 2,
-                  background: i === active ? "var(--of-yellow)" : "rgba(243,241,235,0.4)",
-                  transition: "width 400ms ease, background-color 400ms ease",
-                }}
-              />
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  letterSpacing: "0.18em",
-                  color: i === active ? "var(--of-bg)" : "rgba(243,241,235,0.5)",
-                }}
-              >
-                0{i + 1}
-              </span>
-            </button>
-          ))}
-        </div>
       </div>
-    </section>
+    </div>
+  );
+}
+
+const Em = ({ lang, children }: { lang: Lang; children: React.ReactNode }) =>
+  lang === "en" ? (
+    <em className="serif-em" style={{ color: "var(--of-yellow)", fontWeight: 400 }}>{children}</em>
+  ) : (
+    <span className="serif-em-cjk" style={{ color: "var(--of-yellow)" }}>{children}</span>
+  );
+
+function buildSlides(lang: Lang): HeroSlide[] {
+  const cta = CTA[lang];
+  if (lang === "en") {
+    return [
+      {
+        kind: "designed", canvas: "flow", reveal: "fade", textFx: "chars",
+        content: (
+          <Copy main lang={lang}
+            eyebrow="OCEANICFLO CONSTRUCTION · RICHMOND, BC · EST. 2009"
+            title={<>Building <Em lang={lang}>structured</Em><br />construction outcomes.</>}
+            body="Integrated project delivery, design + build, general contracting, construction management and project management, run by one coordinated team."
+            primary={{ label: cta.discuss, to: "/contact" }}
+            secondary={{ label: cta.exploreServices, to: "/services" }}
+          />
+        ),
+      },
+      {
+        kind: "photo", src: IMAGES.hero, alt: "Oceanicflo construction site with tower cranes at dusk", reveal: "shutters", textFx: "blur",
+        content: (
+          <Copy lang={lang}
+            eyebrow="01 · ON SITE"
+            title={<>From drawings<br />to <Em lang={lang}>structure.</Em></>}
+            body="Labour, materials, equipment and subcontractors coordinated on site, phase by phase, with one point of accountability."
+            primary={{ label: cta.exploreServices, to: "/services" }}
+            secondary={{ label: cta.viewWork, to: "/projects" }}
+          />
+        ),
+      },
+      {
+        kind: "photo", src: IMAGES.gallery[0], alt: "Residential tower delivered by Oceanicflo", reveal: "circle", textFx: "lines",
+        content: (
+          <Copy lang={lang}
+            eyebrow="02 · SELECTED WORK"
+            title={<>Recent work,<br /><Em lang={lang}>delivered.</Em></>}
+            body="Projects across specialized industrial, commercial, residential and institutional contexts in British Columbia."
+            primary={{ label: cta.viewWork, to: "/projects" }}
+            secondary={{ label: cta.learnAbout, to: "/about" }}
+          />
+        ),
+      },
+      {
+        kind: "photo", src: IMAGES.gallery[2], alt: "Commercial building with red accent lighting by Oceanicflo", reveal: "diagonal", textFx: "words",
+        content: (
+          <Copy lang={lang}
+            eyebrow="03 · OWNERS & DEVELOPERS"
+            title={<>Have a project<br /><Em lang={lang}>in mind?</Em></>}
+            body="Send us what you have today. We follow up on scope, requirements and next steps."
+            primary={{ label: cta.discuss, to: "/contact" }}
+            secondary={{ label: cta.exploreServices, to: "/services" }}
+          />
+        ),
+      },
+    ];
+  }
+  return [
+    {
+      kind: "designed", canvas: "flow", reveal: "fade", textFx: "chars",
+      content: (
+        <Copy main lang={lang}
+          eyebrow="OCEANICFLO · 卑詩省列治文 · 創立於 2009"
+          title={<>以結構化的方式<br /><Em lang={lang}>有條理地</Em>完成施工。</>}
+          body="整合式專案交付、設計與施工整合、總承包、施工管理及專案管理，由同一個協調團隊負責。"
+          primary={{ label: cta.discuss, to: "/zh/contact" }}
+          secondary={{ label: cta.exploreServices, to: "/zh/services" }}
+        />
+      ),
+    },
+    {
+      kind: "photo", src: IMAGES.hero, alt: "Oceanicflo 施工現場與塔吊", reveal: "shutters", textFx: "blur",
+      content: (
+        <Copy lang={lang}
+          eyebrow="01 · 施工現場"
+          title={<>從設計圖面<br />到<Em lang={lang}>實際結構</Em>。</>}
+          body="人工、材料、設備及分包商在現場逐階段協調執行，由單一窗口負責。"
+          primary={{ label: cta.exploreServices, to: "/zh/services" }}
+          secondary={{ label: cta.viewWork, to: "/zh/projects" }}
+        />
+      ),
+    },
+    {
+      kind: "photo", src: IMAGES.gallery[0], alt: "Oceanicflo 完成的住宅大樓", reveal: "circle", textFx: "lines",
+      content: (
+        <Copy lang={lang}
+          eyebrow="02 · 精選專案"
+          title={<>近期完成的<br /><Em lang={lang}>專案作品</Em>。</>}
+          body="涵蓋卑詩省專業工業、商業、住宅及機構等專案類型。"
+          primary={{ label: cta.viewWork, to: "/zh/projects" }}
+          secondary={{ label: cta.learnAbout, to: "/zh/about" }}
+        />
+      ),
+    },
+    {
+      kind: "photo", src: IMAGES.gallery[2], alt: "Oceanicflo 完成的商業建築", reveal: "diagonal", textFx: "words",
+      content: (
+        <Copy lang={lang}
+          eyebrow="03 · 業主與開發商"
+          title={<>有專案<br /><Em lang={lang}>想討論？</Em></>}
+          body="請將目前可提供的資料寄給我們，我們將就需求、範圍及下一步與您聯絡。"
+          primary={{ label: cta.discuss, to: "/zh/contact" }}
+          secondary={{ label: cta.exploreServices, to: "/zh/services" }}
+        />
+      ),
+    },
+  ];
+}
+
+export function HeroSlider({ lang }: { lang: Lang }) {
+  return (
+    <HeroStage
+      slides={buildSlides(lang)}
+      className={`${HERO_H}`}
+      overlay="linear-gradient(90deg, rgba(17,18,20,0.84) 0%, rgba(17,18,20,0.6) 50%, rgba(17,18,20,0.38) 100%)"
+      designedBg="radial-gradient(110% 90% at 78% 40%, #26282b 0%, #16171a 55%, #0d0e10 100%)"
+      canvasColor="#edcd20"
+      accent="#edcd20"
+    />
   );
 }
