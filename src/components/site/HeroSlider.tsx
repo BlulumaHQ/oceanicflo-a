@@ -1,9 +1,10 @@
-// Hero工廠 H01 Flow Field — left text, flow canvas on the designed slide,
+// Hero工廠 — "Drawing to structure": slide 1 is one building, half drawing, half built (cursor moves the line),
 // photos reveal shutters → circle → diagonal, each slide with its own copy and text entrance.
 import type React from "react";
 import { Link } from "@tanstack/react-router";
 import { HeroStage, type HeroSlide } from "@/components/hero-stage";
 import { ArrowRight } from "@/components/site/Icons";
+import { BlueprintSlide } from "@/components/site/HeroBlueprint";
 import { IMAGES, CTA, type Lang } from "@/data/content";
 
 // Header is 120px tall at every width and sits above the hero (sticky, in flow).
@@ -25,11 +26,11 @@ function Copy({ lang, eyebrow, title, body, main = false, primary, secondary }: 
   const H = main ? "h1" : "h2";
   const en = lang === "en";
   return (
-    <div className="container-editorial flex h-full flex-col justify-center pb-16 lg:pb-20">
-      <div className="max-w-[860px]">
+    <div className={`container-editorial flex h-full flex-col pb-16 lg:justify-center lg:pb-20 ${main ? "justify-end" : "justify-center"}`}>
+      <div className={main ? "max-w-[860px] lg:max-w-[56%]" : "max-w-[860px]"}>
         <div
           data-hero-in
-          className={`${en ? "eyebrow" : "eyebrow-cjk"} mb-6 flex items-center gap-3`}
+          className={`${en ? "eyebrow" : "eyebrow-cjk"} mb-6 flex items-center gap-3 ${main ? "max-md:hidden" : ""}`}
           style={{ color: "rgba(243,241,235,0.85)" }}
         >
           <span aria-hidden className="block h-px w-8" style={{ background: "var(--of-yellow)" }} />
@@ -53,12 +54,12 @@ function Copy({ lang, eyebrow, title, body, main = false, primary, secondary }: 
         </H>
         <p
           data-hero-in
-          className="mt-6 max-w-[600px] text-[17px] leading-[1.7] max-md:text-base max-md:[@media(max-height:700px)]:hidden"
+          className={`mt-6 max-w-[600px] text-[17px] leading-[1.7] max-md:mt-3 max-md:text-base max-md:[@media(max-height:700px)]:hidden ${main ? "max-md:line-clamp-2 max-md:leading-[1.5]" : ""}`}
           style={{ color: "rgba(243,241,235,0.88)" }}
         >
           {body}
         </p>
-        <div data-hero-in className="mt-8 flex flex-wrap gap-3.5">
+        <div data-hero-in className={`mt-8 flex flex-wrap gap-3.5 ${main ? "max-md:mt-5" : ""}`}>
           <Link to={primary.to} className="btn btn-primary">
             {primary.label} <ArrowRight />
           </Link>
@@ -88,7 +89,8 @@ function buildSlides(lang: Lang): HeroSlide[] {
     return [
       {
         kind: "designed",
-        canvas: "flow",
+        canvas: "none",
+        bg: <BlueprintSlide lang={lang} />,
         reveal: "fade",
         textFx: "chars",
         content: (
@@ -157,8 +159,8 @@ function buildSlides(lang: Lang): HeroSlide[] {
       },
       {
         kind: "photo",
-        src: IMAGES.gallery[2],
-        alt: "Commercial building with red accent lighting by Oceanicflo",
+        src: IMAGES.gallery[3],
+        alt: "Stone-clad residence delivered by Oceanicflo",
         reveal: "diagonal",
         textFx: "words",
         content: (
@@ -183,7 +185,8 @@ function buildSlides(lang: Lang): HeroSlide[] {
   return [
     {
       kind: "designed",
-      canvas: "flow",
+      canvas: "none",
+        bg: <BlueprintSlide lang={lang} />,
       reveal: "fade",
       textFx: "chars",
       content: (
@@ -251,8 +254,8 @@ function buildSlides(lang: Lang): HeroSlide[] {
     },
     {
       kind: "photo",
-      src: IMAGES.gallery[2],
-      alt: "Oceanicflo 完成的商業建築",
+      src: IMAGES.gallery[3],
+      alt: "Oceanicflo 完成的石材外牆住宅",
       reveal: "diagonal",
       textFx: "words",
       content: (

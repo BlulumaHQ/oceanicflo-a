@@ -16,6 +16,7 @@ export type HeroSlide = {
   reveal: Reveal;
   textFx: TextFx;
   canvas?: Canvas;
+  bg?: ReactNode; // custom art for a slide (photo-led designed slide). May hold the data-hero-title itself.
   content: ReactNode; // the slide's own eyebrow / headline / copy / buttons. Headline must carry data-hero-title.
 };
 
@@ -298,7 +299,7 @@ export function HeroStage({
           { scale: 1, duration: intervalMs / 1000 + 1.5, ease: "none" },
         );
       // text entrance
-      const title = tx.querySelector("[data-hero-title]");
+      const title = tx.querySelector("[data-hero-title]") ?? el.querySelector("[data-hero-title]");
       const rest = tx.querySelectorAll("[data-hero-in]");
       if (title) {
         const type =
@@ -384,7 +385,9 @@ export function HeroStage({
           style={{ opacity: i === 0 ? 1 : 0, zIndex: i === 0 ? 2 : 1 }}
           aria-hidden={i !== cur}
         >
-          {s.kind === "designed" ? (
+          {s.bg ? (
+            s.bg
+          ) : s.kind === "designed" ? (
             <DesignedBg
               mode={s.canvas ?? "none"}
               color={canvasColor}
@@ -424,7 +427,7 @@ export function HeroStage({
       {aside && (
         <div className="pointer-events-none absolute inset-0 z-20 hidden lg:block">{aside}</div>
       )}
-      <div className="absolute inset-x-0 bottom-4 z-30 mx-auto flex max-w-[1240px] items-center gap-2 px-5 md:px-10">
+      <div className="absolute inset-x-0 bottom-4 z-30 container-editorial flex items-center gap-2">
         {slides.map((_, i) => (
           <button
             key={i}
