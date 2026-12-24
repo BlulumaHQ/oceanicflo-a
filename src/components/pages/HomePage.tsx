@@ -59,9 +59,10 @@ export function HomePage({ lang }: { lang: Lang }) {
             </div>
             <Link to={lang === "en" ? "/services" : "/zh/services"} className="btn btn-secondary">{cta.exploreServices} <ArrowRight /></Link>
           </div>
+          <style>{`@media (max-width: 760px){ .home-svc { grid-template-columns: 44px minmax(0,1fr) !important; gap: 10px 14px !important; padding: 24px 0 !important; } .home-svc > :first-child { font-size: 20px !important; line-height: 1.5; } .home-svc > p { grid-column: 2; } }`}</style>
           <div style={{ borderTop: "1px solid var(--of-hairline)" }}>
             {services.map((s) => (
-              <div key={s.num} className="reveal" style={{ display: "grid", gridTemplateColumns: "80px 1fr 2fr", gap: 32, padding: "32px 0", borderBottom: "1px solid var(--of-hairline)", alignItems: "start" }}>
+              <div key={s.num} className="reveal home-svc" style={{ display: "grid", gridTemplateColumns: "80px 1fr 2fr", gap: 32, padding: "32px 0", borderBottom: "1px solid var(--of-hairline)", alignItems: "start" }}>
                 <div style={{ fontFamily: "var(--of-font-sans)", fontSize: 32, fontWeight: 700, color: "var(--of-graphite)", letterSpacing: "-0.02em" }}>{s.num}</div>
                 <h3 style={{ margin: 0, fontFamily: lang === "en" ? "var(--of-font-sans)" : "var(--of-font-cjk)", fontSize: "clamp(1.25rem,2vw,1.75rem)", fontWeight: 700, letterSpacing: lang === "en" ? "-0.02em" : "-0.01em", lineHeight: 1.2 }}>{s.title}</h3>
                 <p style={{ margin: 0, color: "var(--of-graphite)", fontSize: 16, lineHeight: 1.7 }}>{s.short}</p>
